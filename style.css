@@ -1,0 +1,293 @@
+:root {
+  --bg: #000000;
+  --fg: rgba(235, 248, 255, 0.88);
+  --fg-dim: rgba(200, 225, 240, 0.42);
+  --glass: rgba(16, 20, 26, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --accent: #67e8f9;
+  --accent-soft: rgba(103, 232, 249, 0.16);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+  color: var(--fg);
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+#eyes-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+/* Top ambient HUD */
+.hud-top {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  left: max(18px, env(safe-area-inset-left));
+  right: max(18px, env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.ambient-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  color: var(--fg-dim);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  transition: opacity 0.35s ease;
+}
+
+.focus-pill {
+  margin-left: 10px;
+  margin-right: auto;
+  color: rgba(125, 249, 255, 0.72);
+  border-color: rgba(103, 232, 249, 0.16);
+}
+
+.focus-pill .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  animation: pulse 1.8s ease-in-out infinite;
+}
+
+.corner-btn {
+  margin-left: auto;
+  pointer-events: auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(255, 255, 255, 0.38);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.corner-btn:hover,
+.corner-btn:focus-visible {
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.18);
+  outline: none;
+}
+
+.corner-btn:active {
+  transform: scale(0.92);
+}
+
+/* Subtle caption */
+.caption {
+  position: absolute;
+  left: 50%;
+  bottom: max(22px, calc(env(safe-area-inset-bottom) + 14px));
+  transform: translateX(-50%);
+  max-width: min(82vw, 560px);
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+  color: rgba(235, 248, 255, 0.82);
+  background: rgba(12, 16, 22, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  z-index: 9;
+}
+
+.caption.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Wake overlay (transparent sleek bottom cue so eyes stay visible) */
+.wake-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.18);
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: max(42px, calc(env(safe-area-inset-bottom) + 28px));
+  gap: 12px;
+  color: rgba(220, 245, 255, 0.72);
+  cursor: pointer;
+  z-index: 20;
+  transition: opacity 0.45s ease;
+}
+
+.wake-overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wake-ring {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 18px var(--accent);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.wake-text {
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+/* Floating glass dock */
+.dock {
+  position: absolute;
+  left: 50%;
+  bottom: max(18px, calc(env(safe-area-inset-bottom) + 12px));
+  transform: translateX(-50%);
+  width: min(94vw, 760px);
+  padding: 12px;
+  border-radius: 20px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 15;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.dock.hidden {
+  opacity: 0;
+  transform: translateX(-50%) translateY(18px);
+  pointer-events: none;
+}
+
+.dock-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.chip,
+.action-btn {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(235, 245, 255, 0.78);
+  font-size: 12.5px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+  white-space: nowrap;
+}
+
+.chip:hover,
+.action-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.chip:active,
+.action-btn:active {
+  transform: scale(0.95);
+}
+
+.chip.active {
+  background: var(--accent-soft);
+  border-color: rgba(103, 232, 249, 0.45);
+  color: #e0faff;
+}
+
+.action-btn.primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-color: rgba(103, 232, 249, 0.36);
+  background: rgba(103, 232, 249, 0.14);
+  color: #e0faff;
+}
+
+.action-btn.primary .icon {
+  font-size: 9px;
+  color: var(--accent);
+}
+
+.hidden {
+  display: none;
+}
+
+.dock.hidden,
+.wake-overlay.hidden {
+  display: flex;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@media (max-width: 600px) and (orientation: portrait) {
+  .dock {
+    width: calc(100vw - 24px);
+    padding: 10px;
+  }
+
+  .chip,
+  .action-btn {
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+}

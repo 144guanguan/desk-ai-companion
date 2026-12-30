@@ -1,0 +1,18 @@
+{
+  "name": "Mochi 桌面 AI 伴侣",
+  "short_name": "Mochi AI",
+  "description": "纯黑 OLED 灵动眼睛桌面 AI 伴侣原型，适配 iPhone 11 Pro Max",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
